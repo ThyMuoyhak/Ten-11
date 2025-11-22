@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TEN11 - Premium Store</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Arial Black', 'Impact', sans-serif;
+      overflow-x: hidden;
+      background: #fff;
+      color: #000;
+    }
+
+    /* FIXED NAVBAR */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 80px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      z-index: 9999;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    .nav-hamburger i, .nav-right i { font-size: 28px; color: #000; cursor: pointer; }
+    .nav-logo {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 36px; font-weight: 900; color: #000; letter-spacing: 4px;
+    }
+
+    /* Slideshow */
+    .slideshow-container {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .slideshow-container:active { cursor: grabbing; }
+    .slides-wrapper { display: flex; height: 100%; transition: transform 0.8s cubic-bezier(0.7,0,0.3,1); }
+    .slide {
+      min-width: 100%; height: 100vh; background-size: cover; background-position: center; position: relative;
+    }
+    .overlay {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      text-align: center; color: #fff; pointer-events: none; z-index: 10;
+    }
+    .overlay h1 { font-size: 20px; text-transform: uppercase; letter-spacing: 10px; margin-bottom: 15px; }
+    .big-text {
+      font-size: 160px; font-weight: 900; line-height: 0.9;
+      text-shadow: 0 0 60px rgba(255,255,255,0.9);
+      animation: glow 4s infinite alternate;
+    }
+    @keyframes glow { from { text-shadow: 0 0 40px #fff; } to { text-shadow: 0 0 80px #fff, 0 0 120px #0066ff; } }
+
+    .shop-buttons {
+      position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 35px; z-index: 20;
+    }
+    .shop-btn {
+      padding: 18px 50px; background: transparent; color: #fff; border: 3px solid #fff;
+      font-size: 19px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px;
+      cursor: pointer; transition: 0.4s;
+    }
+    .shop-btn:hover { background: #fff; color: #000; }
+
+    /* Gender Collections */
+    .collection-section {
+      padding: 10px 40px 100px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+    }
+    .collection-card {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .collection-card img { width: 100%; height: 720px; object-fit: cover; }
+    .collection-btn {
+      margin-top: 40px; padding: 18px 80px; background: transparent; color: #000;
+      border: 3px solid #000; font-size: 20px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 5px; cursor: pointer; transition: 0.4s;
+    }
+    .collection-btn:hover { background: #000; color: #fff; }
+
+    /* Product Sections */
+    .latest-section {
+      padding: 10px 40px;
+      background: #fff;
+    }
+    .section-header {
+      max-width: 1400px;
+      margin: 0 auto 70px;
+      display: flex;
+      align-items: center;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+    .section-header i { margin-right: 12px; font-size: 38px; }
+    .section-header span { color: #ff1493; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 30px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .product-card {
+      opacity: 0;
+      transform: translateY(60px);
+      animation: fadeInUp 0.8s ease forwards;
+    }
+    .product-card:nth-child(1) { animation-delay: 0.1s; }
+    .product-card:nth-child(2) { animation-delay: 0.2s; }
+    .product-card:nth-child(3) { animation-delay: 0.3s; }
+    .product-card:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-card:hover { transform: translateY(-10px); transition: 0.4s; }
+    .product-card img { width: 100%; height: 520px; object-fit: cover; }
+    .product-info { padding: 18px 0; text-align: left; }
+    .product-price { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .old-price { text-decoration: line-through; color: #888; margin-right: 8px; }
+    .discount { color: #ff1493; margin-right: 8px; }
+    .new-price { color: #000; }
+    .product-name { font-size: 16px; color: #333; margin-bottom: 10px; line-height: 1.4; }
+    .colors { display: flex; gap: 8px; }
+    .color-swatch { width: 20px; height: 20px; border: 1px solid #ddd; }
+
+    /* FREE DELIVERY BANNER */
+    .free-delivery {
+      background: #00bfa5;
+      color: #fff;
+      text-align: center;
+      padding: 14px 0;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #111;
+      color: #ddd;
+      padding: 80px 40px 40px;
+      font-family: Arial, sans-serif;
+    }
+    .footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+      gap: 40px;
+      font-size: 15px;
+    }
+    .footer-col h3 {
+      color: #fff;
+      margin-bottom: 25px;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-col ul li i { font-size: 18px; width: 20px; }
+    .payment-methods img {
+      height: 32px;
+      margin: 0 8px;
+    }
+    .copyright {
+      text-align: center;
+      padding: 30px 0;
+      color: #888;
+      font-size: 14px;
+      border-top: 1px solid #333;
+      margin-top: 60px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: 1fr 1fr; }
+      .footer-container { grid-template-columns: 1fr 1fr; gap: 50px; }
+    }
+    @media (max-width: 768px) {
+      .section-header { font-size: 28px; }
+      .section-header i { font-size: 30px; }
+      .products-grid { grid-template-columns: 1fr; }
+      .collection-section { grid-template-columns: 1fr; }
+      .collection-card img { height: 500px; }
+      .big-text { font-size: 90px; }
+      .footer-container { grid-template-columns: 1fr; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar (Fixed) -->
+  <nav class="navbar">
+    <div class="nav-hamburger"><i class="fas fa-bars"></i></div>
+    <div class="nav-logo">TEN11</div>
+    <div class="nav-right">
+      <i class="fas fa-search"></i>
+      <i class="fas fa-bell"></i>
+      <i class="fas fa-user-circle"></i>
+    </div>
+  </nav>
+
+  <!-- Slideshow -->
+  <div class="slideshow-container" id="slideshow">
+    <div class="slides-wrapper" id="slidesWrapper">
+      <div class="slide" style="background-image: url('https://zandokh.com/image/catalog/banner/2025/TEN11/Fiery%20Energy/Fiery%20energy%20app%20banner.jpg');">
+        <div class="overlay">
+          <h1>NEW-IN DEAL</h1>
+          <div class="big-text">35% OFF</div>
+          <div style="font-size:36px; margin-top:20px; letter-spacing:4px;">22nd - 24th Nov</div>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('https://zandokh.com/image/catalog/banner/2025/TEN11/Fiery%20Energy/Fiery%20energy%20app%20banner.jpg');">
+        <div class="overlay">
+          <h1>WINTER DROP</h1>
+          <div class="big-text">UP TO 60%</div>
+        </div>
+      </div>
+    </div>
+    <div class="shop-buttons">
+      <button class="shop-btn">SHOP MEN</button>
+      <button class="shop-btn">SHOP WOMEN</button>
+    </div>
+  </div>
+
+  <!-- Gender Collections -->
+  <section class="collection-section">
+    <div class="collection-card">
+      <img src="https://zandokh.com/image/catalog/banner/2025/ZANDO/Category%20lifestyle,%20sportlife,%20smartcasual/Oct/Ten11%20Women.jpg" alt="Women">
+      <button class="collection-btn">Women Collection</button>
+    </div>
+    <div class="collection-card">
+      <img src="https://zandokh.com/image/catalog/banner/2025/ZANDO/Category%20lifestyle,%20sportlife,%20smartcasual/Oct/Ten11%20Men.jpg" alt="Men">
+      <button class="collection-btn">Men Collection</button>
+    </div>
+  </section>
+
+  <!-- Latest Arrivals -->
+  <section class="latest-section">
+    <div class="section-header">
+      <i class="fas fa-bolt"></i> Latest Arrivals | <span>35% OFF</span>
+    </div>
+    <div class="products-grid">
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-07/22225061429/ZANDO30.06.20250508-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$14.59</span> <span class="discount">-30%</span> <span class="new-price">$10.21</span></div>
+          <div class="product-name">Regular Tie-Neck Halter Tops</div>
+          <div class="colors"><div class="color-swatch" style="background:#f5deb3;"></div><div class="color-swatch" style="background:#fff;"></div></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-07/22225051537/Untitled%20Session0469-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$15.59</span> <span class="discount">-30%</span> <span class="new-price">$10.91</span></div>
+          <div class="product-name">Cropped Shirts</div>
+          <div class="colors"><div class="color-swatch" style="background:#fff;"></div></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-07/21225031192/ZANDO210720250062-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$14.95</span> <span class="discount">-30%</span> <span class="new-price">$10.46</span></div>
+          <div class="product-name">Loose T-Shirt With Printed</div>
+          <div class="colors"><div class="color-swatch" style="background:#f5f5dc;"></div><div class="color-swatch" style="background:#808080;"></div></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-10/21225041267%20(2)/ZD__7440-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$14.59</span> <span class="discount">-30%</span> <span class="new-price">$10.21</span></div>
+          <div class="product-name">Regular T-Shirts</div>
+          <div class="colors"><div class="color-swatch" style="background:#228b22;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fiery Energy Drop -->
+  <section class="latest-section">
+    <div class="section-header">
+      The Fiery Energy Drop
+    </div>
+    <div class="products-grid">
+      <!-- Same animation will apply -->
+      <div class="product-card">
+        <img src="https://zandokh.com/image/catalog/products/2025-10/22225081611/IMG_2640.JPG" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$19.99</span> <span class="discount">-25%</span> <span class="new-price">$14.99</span></div>
+          <div class="product-name">Energy Boost Tee</div>
+          <div class="colors"><div class="color-swatch" style="background:#ff4500;"></div><div class="color-swatch" style="background:#000;"></div></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-11/22225081544%20Replace/TAKK6062-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$22.99</span> <span class="discount">-30%</span> <span class="new-price">$16.09</span></div>
+          <div class="product-name">Fire Print Oversized</div>
+          <div class="colors"><div class="color-swatch" style="background:#fff;"></div></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-10/21225081377/ZD__1313-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$18.99</span> <span class="discount">-30%</span> <span class="new-price">$13.29</span></div>
+          <div class="product-name">Red Flame Hoodie</div>
+          <div class="colors"><div class="color-swatch" style="background:#dc143c;"></div></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="https://zandokh.com/image/cache/catalog/products/2025-09/21225071258/SR__1292-cr-450x672.jpg" alt="">
+        <div class="product-info">
+          <div class="product-price"><span class="old-price">$21.99</span> <span class="discount">-35%</span> <span class="new-price">$14.29</span></div>
+          <div class="product-name">Inferno Graphic Tee</div>
+          <div class="colors"><div class="color-swatch" style="background:#000;"></div><div class="color-swatch" style="background:#ff6347;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free Delivery Banner -->
+  <div class="free-delivery">
+    Free delivery on order above 40$ spent
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>TEN11 App</h3>
+        <ul>
+          <li><i class="fab fa-apple"></i> iOS App</li>
+          <li><i class="fab fa-android"></i> Android App</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><i class="fab fa-facebook-f"></i> Facebook</li>
+          <li><i class="fab fa-instagram"></i> Instagram</li>
+          <li><i class="fab fa-tiktok"></i> TikTok</li>
+          <li><i class="fab fa-telegram-plane"></i> Telegram</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Customer Services</h3>
+        <ul>
+          <li><i class="fas fa-exchange-alt"></i> Online exchange policy</li>
+          <li><i class="fas fa-shield-alt"></i> Privacy Policy</li>
+          <li><i class="fas fa-question-circle"></i> FAQs & guides</li>
+          <li><i class="fas fa-info-circle"></i> About Us</li>
+          <li><i class="fas fa-map-marker-alt"></i> Find a store</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>We Accept</h3>
+        <div class="payment-methods">
+          <img src="https://img.icons8.com/color/48/000000/visa.png"/>
+          <img src="https://img.icons8.com/color/48/000000/mastercard.png"/>
+          <img src="https://img.icons8.com/color/48/000000/unionpay.png"/>
+          <img src="https://img.icons8.com/color/48/000000/jcb.png"/>
+          <img src="https://img.icons8.com/color/48/000000/bank-transfer.png"/>
+          <img src="https://img.icons8.com/color/48/000000/cash-on-delivery.png"/>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      Powered By TEN11 © 2025
+    </div>
+  </footer>
+
+  <!-- Slideshow Script -->
+  <script>
+    const slideshow = document.getElementById('slideshow');
+    const wrapper = document.getElementById('slidesWrapper');
+    let currentIndex = 0;
+    let startX = 0;
+    let isDragging = false;
+
+    function goToSlide(n) {
+      currentIndex = n;
+      wrapper.style.transform = `translateX(-${n * 100}%)`;
+    }
+    function nextSlide() {
+      currentIndex = (currentIndex + 1) % 2;
+      goToSlide(currentIndex);
+    }
+    setInterval(nextSlide, 7000);
+
+    slideshow.addEventListener('mousedown', e => { isDragging = true; startX = e.pageX; });
+    slideshow.addEventListener('touchstart', e => { isDragging = true; startX = e.touches[0].pageX; });
+    slideshow.addEventListener('mousemove', e => { if(isDragging) wrapper.style.transform = `translateX(calc(-${currentIndex*100}% + ${e.pageX - startX}px))`; });
+    slideshow.addEventListener('touchmove', e => { if(isDragging) wrapper.style.transform = `translateX(calc(-${currentIndex*100}% + ${e.touches[0].pageX - startX}px))`; });
+    slideshow.addEventListener('mouseup', e => { if(isDragging){ isDragging=false; if(Math.abs(e.pageX - startX)>50) nextSlide(); else goToSlide(currentIndex); } });
+    slideshow.addEventListener('touchend', () => { isDragging = false; });
+  </script>
+</body>
+</html>
